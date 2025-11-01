@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1200">
+    <title>Tax Invoice Generator - Gupta Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        xintegrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Using a relative path for the CSS file -->
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+        xintegrity="sha512-fD9DI5bZwQxOi7MhYWnnNPlvXdp/2Pj3XSTRrFs5FQa4mizyGLnJcN6tuvUS6LbmgN1ut+XGSABKvjN0H6Aoow=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+        xintegrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+
+<body>
+
+    <div class="selection-container" id="invoice_type_selector">
+        <h2>Select Invoice Type</h2>
+        <div class="invoice-option">
+            <input type="radio" id="type_erickshaw" name="invoice_type" value="erickshaw">
+            <label for="type_erickshaw">E-Rickshaw Only (5% GST)</label>
+        </div>
+        <div class="invoice-option">
+            <input type="radio" id="type_battery" name="invoice_type" value="battery">
+            <label for="type_battery">Battery Only</label>
+            <select id="battery_gst_rate_single" class="gst-select hidden">
+                <option value="18">18% GST</option>
+                <option value="28">28% GST</option>
+            </select>
+        </div>
+        <div class="invoice-option">
+            <input type="radio" id="type_combo" name="invoice_type" value="combo">
+            <label for="type_combo">E-Rickshaw + Battery</label>
+            <select id="battery_gst_rate_combo" class="gst-select hidden">
+                <option value="5">5% GST</option>
+                <option value="18">18% GST</option>
+                <option value="28">28% GST</option>
+            </select>
+        </div>
+        <button id="start_btn">Start Generating</button>
+        <!-- Updated link to be relative to the new structure -->
+        <a href="../invoice-dashboard/admin.html" target="_blank" class="btngroup-link">
+            <span class='btngroup'>
+                <button id='dashboardBtn' class='btn' title="Admin Dashboard"></button>Admin
+            </span>
+        </a>
+    </div>
+
+
+    <div id="main_content" class="hidden">
+        <form class="mb-5 " id="sample_form" method="POST" name="google-sheet" style="margin-left: 20px;">
+
+            <fieldset>
+                <legend>Invoice Details</legend>
+                <input type="date" id="date_input" name="date"> <br>
+                <input type="hidden" name="Date" id="hidden_date">
+                <input type="text" placeholder="Enter the invoice number" id="invoice" class="form-input"
+                    name="Invoice_no"> <br>
+            </fieldset>
+
+            <fieldset>
+                <legend>Customer Details</legend>
+                <input type="text" id="biller_name_input" placeholder="Enter the biller name" class="form-input"
+                    name="Customer_name"> <br>
+                <input type="number" id="biller_number_input" placeholder="Enter the biller number" class="form-input"
+                    name="biller_number"> <br>
+                <input type="number" id="biller_aadhar_input" placeholder="Enter the biller aadhar" class="form-input"
+                    name="biller_aadhar"> <br>
+                <input type="text" id="gst_name_input" placeholder="Enter GSTIN" class="form-input" name="GST_No"> <br>
+                <input type="text" id="city" placeholder="Enter the city" class="form-input" name="City"> <br>
+                <input type="text" id="P.S" placeholder="Enter the P.S" class="form-input" name="P.S"> <br>
+                <input type="text" id="P.O" placeholder="Enter the P.O" class="form-input" name="P.O"> <br>
+                <input type="text" id="dist" placeholder="Enter the district" class="form-input" name="Distric"> <br>
+                <input type="number" id="pincode" placeholder="Enter the pincode" class="form-input" name="Pincode">
+                <br>
+            </fieldset>
+
+            <fieldset id="erickshaw_fields" class="hidden">
+                <legend>E-Rickshaw Details (Product 1)</legend>
+                <input type="number" id="erickshaw_price_input" placeholder="E-Rickshaw Total Price (incl. GST)"
+                    class="form-input" name="erickshaw_price"> <br>
+                <textarea type="text" id="car_details_input" placeholder="E-rickshaw name" class="form-input"
+                    name="E-rickshaw_name"></textarea> <br>
+                <input type="text" id="erickshaw_hsn_input" placeholder="E-Rickshaw HSN" class="form-input" value="8703"
+                    name="erickshaw_hsn"> <br>
+                <input type="number" id="quantity_input" placeholder="Enter quantity" value="1" class="form-input"
+                    name="Quantity"> <br>
+                <input type="text" id="color_input" placeholder="Enter E-rickshaw color" class="form-input"
+                    name="Color"> <br>
+                <input type="text" id="ch_input" style="width: 250px;" placeholder="Enter E-rickshaw chassis no."
+                    class="form-input" name="Chassis_no"> <br>
+                <textarea id="car_details_input2" name="Other_details" rows="4" style="width: 100%; resize: none;"
+                    placeholder="Enter additional details..."></textarea> <br>
+            </fieldset>
+
+            <fieldset id="battery_fields" class="hidden">
+                <legend>Battery Details (Product 2)</legend>
+                <input type="number" id="battery_price_input" placeholder="Battery Total Price (incl. GST)"
+                    class="form-input" name="battery_price"> <br>
+                <input type="text" id="battery_name_input" placeholder="Battery Name" class="form-input"
+                    name="battery_name" value=""> <br>
+                <input type="text" id="battery_hsn_input" placeholder="Battery HSN" class="form-input" value="8507"
+                    name="battery_hsn"> <br>
+                <input type="number" id="battery_quantity_input" placeholder="Battery Quantity" value="1"
+                    class="form-input" name="battery_quantity"> <br>
+                <textarea id="battery_details_input" name="battery_details" rows="4" style="width: 100%; resize: none;"
+                    placeholder="Enter additional battery details..."></textarea> <br>
+            </fieldset>
+
+            <button id="but" type="submit" style="width: 90px;" class="submit-button" name="submit">Submit</button>
+        </form>
+
+        <section class="hidden" id="form_main">
+            <nav>
+                <div class='toolbar'>
+                    <span class='btngroup'>
+                        <button id='printBtn' class='btn' title="Print Invoice"></button>Print
+                    </span>
+                    <span class='btngroup' id="editBtnContainer" style="display: none;">
+                        <button id='editBtn' class='btn' title="Edit Invoice"></button>Edit
+                    </span>
+                </div>
+            </nav>
+            <main id="main_formm">
+                <h1 id="title" class="text-xl">Invoice</h1>
+                <div class="prehead">
+                    <div class="info">Date: <span id="date_output"></span></div>
+                    <!-- UPDATED: Invoice prefix to GE -->
+                    <div class="info">Invoice No. <span id="invoice_bill">NaN</span></div>
+                </div>
+                <header style="padding-top: 2px; padding-bottom: 2px; width: 100%;">
+                    <div class="address" style="width: 50%;">
+                        Seller: <br>
+                        <div>
+                            <!-- UPDATED: Seller Details for Gupta Enterprise -->
+                            <label id="owner-name"> &emsp;&emsp;GUPTA ENTERPRISE</label><br>
+                            <span id="owner-address">&emsp;&emsp;NAYAPARA, KAKDWIP,<br>&emsp;&emsp;SOUTH 24
+                                PARGANAS</span><br>
+                            <span id="owner-city">&emsp;&emsp;GSTIN/UIN : 19AMCPG6216C1ZH</span><br>
+                            <span id="owner-city">&emsp;&emsp;<b>CONTACT : 9775117906</b></span><br>
+                            <span>&emsp;&emsp;STATE NAME : WEST BENGAL</span> <br>
+                            <span>&emsp;&emsp;State Code : 19</span>
+                        </div>
+                    </div>
+                    <div class="address" style="border-left: 1px solid #0004; width: 50%;">
+                        Buyer (Bill to) <br>
+                        <div id="to">
+                            <span style="font-size:1.1rem;font-weight:400;">&emsp;&emsp;<span id="biller_name">Company
+                                    Name</span></span><br>
+                            <span>&emsp;&emsp;<span id="city_output">City, P.O,P.S</span></span><br>
+                            <span>&emsp;&emsp;<span id="dist_output">district</span></span><br>
+                            <span>&emsp;&emsp;<span id="pincode_output">pincode</span></span><br>
+                            <span>&emsp;&emsp;Mob. No. +91 <span id="number_output">Mobile Number</span></span><br>
+                            <span>&emsp;&emsp;Aadhar No. <span id="aadhar_output">Aadhar Number</span></span><br>
+                            <span id="address">&emsp;&emsp;GSTIN/UIN : <span id="gstname">NA</span></span>
+                        </div>
+                    </div>
+                </header>
+
+                <table class="lineitems">
+                    <thead>
+                        <tr>
+                            <th>SL<br>No.</th>
+                            <th>Description of Goods</th>
+                            <th>HSN/SAC</th>
+                            <th>Quantity</th>
+                            <th>Rate</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="product_1_row">
+                            <td class="sl">1</td>
+                            <td class="description-cell" style="padding-left: 10px; text-align: left;">
+                                <b><span id="p1_description"></span></b>
+                                <div id="p1_details" style="font-weight: normal;"></div>
+                            </td>
+                            <td class="sl" id="p1_hsn"></td>
+                            <td class="sl" id="p1_quantity"></td>
+                            <td class="sl" id="p1_rate"></td>
+                            <td class="sl"><b><span id="p1_amount"></span></b></td>
+                        </tr>
+                        <tr id="product_2_row" class="hidden">
+                            <td class="sl">2</td>
+                            <td class="description-cell" style="padding-left: 10px; text-align: left;">
+                                <b><span id="p2_description"></span></b>
+                                <div id="p2_details" style="font-weight: normal;"></div>
+                            </td>
+                            <td class="sl" id="p2_hsn"></td>
+                            <td class="sl" id="p2_quantity"></td>
+                            <td class="sl" id="p2_rate"></td>
+                            <td class="sl"><b><span id="p2_amount"></span></b></td>
+                        </tr>
+                        <tr>
+                            <td colspan="7">
+                                <table class="tally">
+                                    <tr>
+                                        <td class="label"><b> Subtotal </b></td>
+                                        <td id="subtotal"><b> NaN</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label"><b> CGST </b></td>
+                                        <td id="total_cgst"><b>NaN</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label"><b> SGST </b></td>
+                                        <td id="total_sgst"><b>NaN</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label"><b>ROUNDED OFF </b></td>
+                                        <td id="rounded"><b>0.00</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label"><b> Total</b></td>
+                                        <td><b> <span id="grand_total">NaN</span></b></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="width: 95%;">
+                    <span>Amount Chargable(in words) :<br><b><span id="amount_word">NaN</span></b></span>
+                </div>
+
+                <table class="invoice-table lineitems">
+                    <thead class="invoice-table-header">
+                        <tr>
+                            <th rowspan="2">HSN/SAC</th>
+                            <th>Taxable Value</th>
+                            <th colspan="2">Central Tax</th>
+                            <th colspan="2">State Tax</th>
+                            <th>Total Tax Amount</th>
+                        </tr>
+                        <tr>
+                            <th>Value</th>
+                            <th>Rate</th>
+                            <th>Amount</th>
+                            <th>Rate</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="invoice-table-body" id="tax_summary_body">
+                    </tbody>
+                </table>
+                <div style="width: 95%;">
+                    <span>Tax Amount (in words) :<br><b><span id="tax_amount_words"> NaN </span></b></span>
+                </div>
+
+                <div class="signature-section">
+                    <div class="signature-box-left">
+                        <div class="customer-signature-box">
+                            <b>Customer Signature</b><br><br>
+                            <span>Signature</span>
+                        </div>
+                        <div class="declaration-box">
+                            <b>Declaration</b>
+                            <p>We declare that this invoice shows the actual price of the goods describe and that all
+                                particulars are true and correct.</p>
+                        </div>
+                    </div>
+                    <div class="signature-box-right">
+                        <!-- UPDATED: Signature for Gupta Enterprise -->
+                        <b>For GUPTA ENTERPRISE</b>
+                        <span>Authorized Signatory</span>
+                    </div>
+                </div>
+            </main>
+        </section>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+
+    <!-- Using a relative path for the JS file -->
+    <script src="index.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Invoice Management</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <div id="login-view">
+        <div class="login-container">
+            <h2>Invoice Dashboard Login</h2>
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Password">
+            <button id="loginBtn">Login</button>
+            <p id="login-error" class="error-message hidden"></p>
+        </div>
+    </div>
+
+    <div id="dashboard-view" class="hidden">
+        <header>
+            <h1>Invoice Management Dashboard</h1>
+            <button id="logoutBtn">Logout</button>
+        </header>
+        <main>
+            <div class="filter-tabs">
+                <button class="tab-btn active" data-type="all">All Invoices</button>
+                <button class="tab-btn" data-type="erickshaw">E-Rickshaw (E)</button>
+                <button class="tab-btn" data-type="battery">Battery (B)</button>
+                <button class="tab-btn" data-type="combo">Combo (EB)</button>
+            </div>
+            
+            <div class="controls">
+                <input type="text" id="searchInput" placeholder="Search by Invoice # or Customer Name...">
+                <div class="date-filters">
+                    <label for="startDate">From:</label>
+                    <input type="date" id="startDate">
+                    <label for="endDate">To:</label>
+                    <input type="date" id="endDate">
+                    <button id="filterBtn" class="action-btn details-btn">Filter</button>
+                </div>
+                <button id="exportBtn" class="action-btn edit-btn">Export to CSV</button>
+            </div>
+
+            <div class="table-container">
+                <table id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Customer Name</th>
+                            <th>Total Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesList">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    
+    <dialog id="detailsDialog">
+        <div class="dialog-header">
+            <h2 id="dialogTitle">Invoice Details</h2>
+            <button id="closeDialogBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="dialog-body" id="dialogContent">
+        </div>
+        <div class="dialog-footer">
+            <button id="dialogEditBtn" class="action-btn edit-btn">Edit This Invoice</button>
+        </div>
+    </dialog>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.1/firebase-firestore.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

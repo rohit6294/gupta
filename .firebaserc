@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "ms-shop-1b096",
+    "ge": "gupta-enterprise-invoice"
+  },
+  "targets": {},
+  "etags": {}
+}
